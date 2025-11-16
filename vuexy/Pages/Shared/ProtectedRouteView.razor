@@ -1,0 +1,41 @@
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthStateProvider
+
+@if (isAllowed)
+{
+    <RouteView RouteData="RouteData" DefaultLayout="DefaultLayout" />
+}
+else
+{
+    <div></div>
+}
+
+@code {
+    [Parameter] public RouteData? RouteData { get; set; }
+    [Parameter] public Type? DefaultLayout { get; set; }
+
+    private bool isAllowed = false;
+    private static readonly string[] publicPaths = new[] { "/auth/login/basic", "/auth/login/cover", "/auth/register/basic", "/auth/forgot_password/basic", "/auth/forgot_password/cover", "/auth/register/cover" };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var path = Nav.ToBaseRelativePath(Nav.Uri);
+        path = "/" + path.Split('?')[0];
+        // allow if path is public
+        if (publicPaths.Contains(path, System.StringComparer.OrdinalIgnoreCase))
+        {
+            isAllowed = true;
+            return;
+        }
+
+        var state = await AuthStateProvider.GetAuthenticationStateAsync();
+        isAllowed = state.User?.Identity?.IsAuthenticated == true;
+        if (!isAllowed)
+        {
+            Nav.NavigateTo("/auth/login/basic?returnUrl=" + Uri.EscapeDataString(Nav.Uri));
+        }
+    }
+}

@@ -1,0 +1,53 @@
+@page "/profile"
+@inject IHttpClientFactory HttpFactory
+@inject NavigationManager NavManager
+@using System.Text.Json
+
+<h3>Profile</h3>
+
+@if (profile == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div>
+        <p><strong>@profile.FirstName @profile.LastName</strong></p>
+        <p>@profile.Email</p>
+    </div>
+}
+
+@code {
+    private ProfileModel? profile;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var client = HttpFactory.CreateClient("ApiClient");
+        var req = new HttpRequestMessage(HttpMethod.Get, "/user/profile");
+        req.SetBrowserRequestCredentials(Microsoft.AspNetCore.Components.WebAssembly.Http.BrowserRequestCredentials.Include);
+        var resp = await client.SendAsync(req);
+        if (!resp.IsSuccessStatusCode)
+        {
+            NavManager.NavigateTo("/auth/login/basic");
+            return;
+        }
+        var txt = await resp.Content.ReadAsStringAsync();
+        using var doc = JsonDocument.Parse(txt);
+        var data = doc.RootElement.GetProperty("data");
+        profile = new ProfileModel
+        {
+            Id = data.GetProperty("id").GetGuid(),
+            Email = data.GetProperty("email").GetString() ?? string.Empty,
+            FirstName = data.GetProperty("firstName").GetString() ?? string.Empty,
+            LastName = data.GetProperty("lastName").GetString() ?? string.Empty
+        };
+    }
+
+    public class ProfileModel
+    {
+        public Guid Id { get; set; }
+        public string Email { get; set; } = string.Empty;
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+    }
+}

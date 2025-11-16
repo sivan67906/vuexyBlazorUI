@@ -1,0 +1,44 @@
+
+@inject vuexy.Services.NotificationService NotificationService
+
+<div class="position-fixed top-0 end-0 p-3" style="z-index:9999">
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <strong class="me-auto">@title</strong>
+                <small class="text-muted">now</small>
+                <button type="button" class="btn-close" @onclick="Clear"></button>
+            </div>
+            <div class="toast-body">@message</div>
+        </div>
+    }
+</div>
+
+@code {
+    private string? title;
+    private string? message;
+
+    protected override void OnInitialized()
+    {
+        NotificationService.OnNotify += OnNotify;
+    }
+
+    private void OnNotify(string t, string m)
+    {
+        title = t; message = m;
+        InvokeAsync(StateHasChanged);
+        _ = Task.Delay(4000).ContinueWith(_ => { Clear(); });
+    }
+
+    private void Clear()
+    {
+        title = null; message = null;
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        NotificationService.OnNotify -= OnNotify;
+    }
+}

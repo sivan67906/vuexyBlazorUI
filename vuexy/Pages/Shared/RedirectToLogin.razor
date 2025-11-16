@@ -1,0 +1,8 @@
+@inject NavigationManager NavManager
+@code {
+    protected override void OnInitialized()
+    {
+        var returnUrl = NavManager.ToBaseRelativePath(NavManager.Uri);
+        NavManager.NavigateTo($"/auth/login/basic?returnUrl={Uri.EscapeDataString(returnUrl)}");
+    }
+}

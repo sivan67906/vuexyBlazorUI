@@ -1,0 +1,82 @@
+@inject NavigationManager NavManager
+@inject AuthenticationStateProvider AuthStateProvider
+@inject vuexy.Services.AuthService AuthService
+@inject IJSRuntime? JS
+
+<aside class="layout-menu">
+    <div class="app-brand demo">
+        <a href="/" class="app-brand-link">
+            <span class="app-brand-logo">Vuexy</span>
+            <span class="app-brand-text">Vuexy</span>
+        </a>
+    </div>
+
+    <ul class="menu-inner">
+        @if (user?.Identity?.IsAuthenticated == true)
+        {
+            <li class="menu-item">
+                <div class="menu-header mt-4 px-3 d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <strong>@user.Identity?.Name</strong><br />
+                        <small>@user.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="Logout">Logout</button>
+                    </div>
+                </div>
+            </li>
+
+            <li class="menu-item">
+                <a class="menu-link" href="#" @onclick="GoDashboard">Dashboard</a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="#" @onclick="GoCrm">CRM</a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="#" @onclick="GoProfile">Profile</a>
+            </li>
+        }
+        else
+        {
+            <li class="menu-item">
+                <a class="menu-link" href="#" @onclick="GoLogin">Login</a>
+            </li>
+        }
+    </ul>
+</aside>
+
+@code {
+    private System.Security.Claims.ClaimsPrincipal? user;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthStateProvider.GetAuthenticationStateAsync();
+        user = state.User;
+    }
+
+    private async Task Logout()
+    {
+        await AuthService.LogoutAsync();
+        NavManager.NavigateTo("/auth/login/basic", true);
+    }
+
+    private void GoDashboard()
+    {
+        NavManager.NavigateTo("/dashboard/analytics");
+    }
+
+    private void GoCrm()
+    {
+        NavManager.NavigateTo("/apps/crm");
+    }
+
+    private void GoProfile()
+    {
+        NavManager.NavigateTo("/profile");
+    }
+
+    private void GoLogin()
+    {
+        NavManager.NavigateTo("/auth/login/basic");
+    }
+}
